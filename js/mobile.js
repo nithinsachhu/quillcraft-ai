@@ -228,10 +228,10 @@ function renderMobileBottomSheet() {
       </button>
     </div>
 
-    <div class="bg-white rounded-t-3xl shadow-lg border-t border-slate-100 px-5 pt-3 pb-5 flex flex-col justify-between min-h-[230px] shrink-0">
+    <div class="bg-white rounded-t-3xl shadow-lg border-t border-slate-100 px-5 pt-3 pb-16 flex flex-col justify-between min-h-[180px] shrink-0">
       <div>
-        <div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-2.5">
+        <div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2.5"></div>
+        <div class="flex items-center justify-between mb-2">
           <h3 class="text-base font-bold text-slate-900">${escapeHtml(mobileState.mode)}</h3>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#e9f5ed] text-[#197b3e]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#197b3e]"></span>
@@ -243,7 +243,7 @@ function renderMobileBottomSheet() {
         </p>
       </div>
 
-      <div class="flex items-center justify-between pt-4 mt-3">
+      <div class="flex items-center justify-between pt-3 mt-2">
         <div class="flex items-center gap-2.5">
           <button type="button" onclick="copyMobileOutput()" aria-label="Copy" class="w-10 h-10 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
             &#128203;
