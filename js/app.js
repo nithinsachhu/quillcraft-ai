@@ -30,7 +30,17 @@ function renderSidebar() {
 function switchTool(toolId, prefillText = '') {
   state.activeTool = toolId;
   const toolObj = TOOLS.find(t => t.id === toolId);
-  document.getElementById('header-title').textContent = toolObj ? toolObj.label : 'QuillCraft AI';
+  const titleEl = document.getElementById('header-title');
+
+  if (titleEl) {
+    if (toolId === 'home') {
+      titleEl.className = 'font-poppins text-lg font-bold tracking-tight text-slate-900';
+      titleEl.innerHTML = 'Quill<span class="text-emerald-700">Craft</span>';
+    } else {
+      titleEl.className = 'text-base font-bold text-slate-900';
+      titleEl.textContent = toolObj ? toolObj.label : 'QuillCraft AI';
+    }
+  }
 
   if (prefillText) {
     if (toolId === 'paraphraser') state.paraInput = prefillText;
