@@ -18,7 +18,6 @@ const MODES = ['Standard', 'Fluency', 'Formal', 'Academic', 'Simple', 'Creative'
 
 let state = {
   activeTool: 'home',
-  apiKey: localStorage.getItem('quillcraft_gemini_key') || '',
   docs: JSON.parse(localStorage.getItem('quillcraft_docs') || '[]'),
   currentDocId: null,
   // Grammar Checker state
