@@ -7,60 +7,55 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="h-screen flex overflow-hidden select-none sm:select-auto">
+<body class="h-screen overflow-hidden bg-[#f4f9f6] text-slate-900 select-none sm:select-auto">
 
-  <!-- Left Navigation Rail -->
-  <aside class="w-20 bg-white border-r border-slate-200/80 flex flex-col items-center py-3 z-20 shrink-0">
-    <!-- Brand Mark -->
-    <button onclick="switchTool('home')" title="QuillCraft Home" class="w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition mb-4">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-      </svg>
-    </button>
+  <!-- Desktop Layout (md and up) -->
+  <div id="desktop-shell" class="hidden md:flex h-full w-full overflow-hidden">
+    <aside class="w-20 bg-white border-r border-slate-200/80 flex flex-col items-center py-3 z-20 shrink-0">
+      <button onclick="switchTool('home')" title="QuillCraft Home" class="w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+        </svg>
+      </button>
+      <nav id="sidebar-nav" class="flex-1 w-full px-1.5 space-y-1 overflow-y-auto scrollbar-thin flex flex-col items-center"></nav>
+    </aside>
 
-    <!-- Nav Items -->
-    <nav id="sidebar-nav" class="flex-1 w-full px-1.5 space-y-1 overflow-y-auto scrollbar-thin flex flex-col items-center">
-      <!-- Populated by JS -->
-    </nav>
-  </aside>
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <header class="h-14 bg-white border-b border-slate-200/80 px-5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <h1 id="header-title" class="text-base font-bold text-slate-900">Home Hub</h1>
+          <span id="api-status-badge" style="display: none;" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="api-status-text">Public AI Ready</span>
+          </span>
+        </div>
 
-  <!-- Main Workspace Wrapper -->
-  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-    <!-- Top Header Bar -->
-    <header class="h-14 bg-white border-b border-slate-200/80 px-5 flex items-center justify-between shrink-0">
-      <div class="flex items-center gap-3">
-        <h1 id="header-title" class="text-base font-bold text-slate-900">Quillcraft</h1>
-        <span id="api-status-badge" style="display: none;" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span id="api-status-text">Public AI Ready</span>
-        </span>
-      </div>
+        <div class="flex items-center gap-3">
+          <button onclick="switchTool('projects')" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+            </svg>
+            <span>Saved Docs (<span id="saved-count">0</span>)</span>
+          </button>
 
-      <div class="flex items-center gap-3">
-        <button onclick="switchTool('projects')" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
-          </svg>
-          <span>Saved Docs (<span id="saved-count">0</span>)</span>
-        </button>
+          <button onclick="createNewDoc()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>New Document</span>
+          </button>
+        </div>
+      </header>
 
-        <button onclick="createNewDoc()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-sm transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-          <span>New Document</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Active Tool Container -->
-    <main id="workspace" class="flex-1 overflow-y-auto scrollbar-thin p-5 md:p-7">
-      <!-- Dynamic Tool Views Rendered Here -->
-    </main>
+      <main id="workspace" class="flex-1 overflow-y-auto scrollbar-thin p-5 md:p-7"></main>
+    </div>
   </div>
+
+  <!-- Mobile Layout (below md) -->
+  <div id="mobile-shell" class="md:hidden h-full w-full flex flex-col bg-[#f5faf7] overflow-hidden relative"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
@@ -69,5 +64,6 @@
   <script src="js/api.js"></script>
   <script src="js/views.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/mobile.js"></script>
 </body>
 </html>
