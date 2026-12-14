@@ -148,25 +148,7 @@ async function runGrammarCheck() {
   if (btn) btn.innerHTML = `<span class="animate-pulse">Checking...</span>`;
 
   try {
-    const prompt = `Analyze the following text for grammar, spelling, punctuation, capitalization, and clarity issues.
-Return ONLY a valid JSON object with this exact schema:
-{
-  "score": <number from 0 to 100 representing original text accuracy>,
-  "correctedText": "<the complete, grammatically flawless version of the text>",
-  "suggestions": [
-    {
-      "category": "<GRAMMAR | SPELLING | PUNCTUATION | CLARITY>",
-      "original": "<exact snippet from original text>",
-      "replacement": "<corrected snippet>",
-      "explanation": "<short clear explanation>"
-    }
-  ]
-}
-
-Text to check:
-"""${text}"""`;
-
-    const raw = await callGemini(prompt, true);
+    const raw = await callBackend({ action: 'grammar_check', text });
     const parsed = JSON.parse(raw);
 
     state.grammarResult = {
@@ -197,21 +179,11 @@ async function selectGrammarMode(mode) {
 
   try {
     const baseText = state.grammarResult.correctedText;
-    const prompt = `Rewrite the following grammatically corrected text in "${mode}" mode while preserving its exact core meaning.
-Mode guidelines:
-- Standard: Clean, natural, balanced everyday English.
-- Fluency: Smooth, effortless flow with natural phrasing.
-- Formal: Professional, polite, business-appropriate tone.
-- Academic: Scholarly, precise vocabulary and objective structure.
-- Simple: Clear, plain, easy-to-read language.
-- Creative: Expressive, engaging, vivid wording.
-- Expand: Slightly richer, fuller sentence detail without adding false facts.
-- Shorten: Concise, tight phrasing removing unnecessary words.
-
-Return ONLY the rewritten text with no quotes or extra commentary:
-"""${baseText}"""`;
-
-    const rewritten = await callGemini(prompt, false);
+    const rewritten = await callBackend({
+      action: 'grammar_mode',
+      text: baseText,
+      mode
+    });
     state.grammarModeCache[mode] = rewritten.replace(/^["']|["']$/g, '');
   } catch (err) {
     showToast(err.message);
@@ -283,11 +255,13 @@ function clearGrammar() {
 async function runParaphrase() {
   if (!state.paraInput.trim()) return showToast('Enter text to paraphrase');
   const btn = document.getElementById('para-btn');
-  btn.textContent = 'Rewriting...';
+  if (btn) btn.textContent = 'Rewriting...';
   try {
-    const synDesc = state.paraSynonyms == 1 ? 'minimal word changes' : state.paraSynonyms == 3 ? 'rich creative synonym replacements' : 'balanced synonym changes';
-    const prompt = `Paraphrase the following text in "${state.paraMode}" mode with ${synDesc}. Return ONLY the paraphrased text:\n\n"""${state.paraInput}"""`;
-    state.paraOutput = await callGemini(prompt, false);
+    state.paraOutput = await callBackend({
+      action: 'paraphrase',
+      text: state.paraInput,
+      mode: state.paraMode
+    });
     renderWorkspace();
   } catch (e) {
     showToast(e.message);
@@ -297,10 +271,14 @@ async function runParaphrase() {
 
 async function runHumanize() {
   if (!state.humanInput.trim()) return showToast('Paste some text first');
-  document.getElementById('human-btn').textContent = 'Humanizing...';
+  const btn = document.getElementById('human-btn');
+  if (btn) btn.textContent = 'Humanizing...';
   try {
-    const prompt = `Rewrite this text so it reads as genuinely written by a thoughtful human in a "${state.humanTone}" style. Vary sentence lengths naturally, remove robotic transitions (like "Furthermore", "Moreover", "In conclusion", "delve", "tapestry", "testament"), and keep the exact meaning. Return ONLY the rewritten text:\n\n"""${state.humanInput}"""`;
-    state.humanOutput = await callGemini(prompt, false);
+    state.humanOutput = await callBackend({
+      action: 'humanize',
+      text: state.humanInput,
+      tone: state.humanTone
+    });
     renderWorkspace();
   } catch (e) {
     showToast(e.message);
@@ -310,14 +288,13 @@ async function runHumanize() {
 
 async function runDetect() {
   if (!state.detectInput.trim()) return showToast('Enter text to scan');
-  document.getElementById('detect-btn').textContent = 'Scanning...';
+  const btn = document.getElementById('detect-btn');
+  if (btn) btn.textContent = 'Scanning...';
   try {
-    const prompt = `Analyze the writing style, predictability, sentence uniformity, and phrasing of this text to estimate the likelihood it was AI-generated. Return ONLY valid JSON:
-{"aiPercent": <0-100>, "verdict": "<Likely Human | Mixed AI & Human | Likely AI-Generated>", "reasoning": "<2 sentence explanation>"}
-
-Text:
-"""${state.detectInput}"""`;
-    const raw = await callGemini(prompt, true);
+    const raw = await callBackend({
+      action: 'detect',
+      text: state.detectInput
+    });
     state.detectResult = JSON.parse(raw);
     renderWorkspace();
   } catch (e) {
@@ -328,10 +305,15 @@ Text:
 
 async function runSummarize() {
   if (!state.sumInput.trim()) return showToast('Paste text to summarize');
-  document.getElementById('sum-btn').textContent = 'Summarizing...';
+  const btn = document.getElementById('sum-btn');
+  if (btn) btn.textContent = 'Summarizing...';
   try {
-    const prompt = `Summarize the following text in "${state.sumFormat}" format with "${state.sumLength}" length. Focus on the most important facts and takeaways:\n\n"""${state.sumInput}"""`;
-    state.sumOutput = await callGemini(prompt, false);
+    state.sumOutput = await callBackend({
+      action: 'summarize',
+      text: state.sumInput,
+      format: state.sumFormat,
+      length: state.sumLength
+    });
     renderWorkspace();
   } catch (e) {
     showToast(e.message);
@@ -341,10 +323,15 @@ async function runSummarize() {
 
 async function runTranslate() {
   if (!state.transInput.trim()) return showToast('Enter text to translate');
-  document.getElementById('trans-btn').textContent = 'Translating...';
+  const btn = document.getElementById('trans-btn');
+  if (btn) btn.textContent = 'Translating...';
   try {
-    const prompt = `Translate the following text from ${state.transFrom} into natural, accurate ${state.transTo}. Return ONLY the translated text:\n\n"""${state.transInput}"""`;
-    state.transOutput = await callGemini(prompt, false);
+    state.transOutput = await callBackend({
+      action: 'translate',
+      text: state.transInput,
+      fromLang: state.transFrom,
+      toLang: state.transTo
+    });
     renderWorkspace();
   } catch (e) {
     showToast(e.message);
@@ -361,8 +348,10 @@ async function runCite() {
   const source = document.getElementById('cite-source').value;
   if (!title) return showToast('Enter at least a title');
   try {
-    const prompt = `Format a strict ${style} bibliography citation for a ${type} with: Author="${author}", Year="${year}", Title="${title}", Source/URL="${source}". Return ONLY the formatted citation string.`;
-    state.citeOutput = await callGemini(prompt, false);
+    state.citeOutput = await callBackend({
+      action: 'cite',
+      cite: { style, type, author, year, title, source }
+    });
     renderWorkspace();
   } catch (e) {
     showToast(e.message);
@@ -372,15 +361,22 @@ async function runCite() {
 async function flowAiAction(action) {
   if (!state.flowContent.trim()) return showToast('Write a starting sentence first');
   showToast('AI is working...');
+  const actionMap = {
+    continue: 'flow_continue',
+    grammar: 'flow_grammar',
+    humanize: 'flow_humanize'
+  };
+  const backendAction = actionMap[action];
+  if (!backendAction) return;
+
   try {
-    if (action === 'continue') {
-      const out = await callGemini(`Continue writing naturally from the end of this draft (add 1-2 cohesive paragraphs). Return ONLY the continuation:\n\n"""${state.flowContent}"""`, false);
-      state.flowContent = state.flowContent.trim() + '\n\n' + out;
-    } else if (action === 'grammar') {
-      state.flowContent = await callGemini(`Fix all grammar, spelling, and punctuation in this text while keeping its style. Return ONLY the corrected text:\n\n"""${state.flowContent}"""`, false);
-    } else if (action === 'humanize') {
-      state.flowContent = await callGemini(`Rewrite this draft to sound warm, natural, and genuinely human. Return ONLY the rewritten text:\n\n"""${state.flowContent}"""`, false);
-    }
+    const out = await callBackend({
+      action: backendAction,
+      text: state.flowContent
+    });
+    state.flowContent = action === 'continue'
+      ? state.flowContent.trim() + '\n\n' + out
+      : out;
     saveFlowDoc();
     renderWorkspace();
   } catch (e) {
