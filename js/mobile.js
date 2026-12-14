@@ -6,6 +6,15 @@ const MOBILE_MODES = [
   'Simple', 'Creative', 'Expand', 'Shorten'
 ];
 
+const MOBILE_QUICK_ACTIONS = [
+  { label: 'Rewrite', action: 'paraphrase', mode: 'Standard' },
+  { label: 'Humanize', action: 'humanize', mode: 'Humanize' },
+  { label: 'Detect AI', action: 'detect', mode: 'Standard' },
+  { label: 'Translate', action: 'translate', mode: 'Standard' },
+  { label: 'Formal', action: 'grammar_mode', mode: 'Formal' },
+  { label: 'Shorten', action: 'grammar_mode', mode: 'Shorten' }
+];
+
 const mobileState = {
   screen: 'home', // 'home' | 'editor'
   drawerOpen: false,
@@ -15,9 +24,25 @@ const mobileState = {
   text: '',
   output: '',
   mode: 'Standard',
-  toolAction: 'grammar_mode', // 'grammar_mode' | 'paraphrase' | 'humanize' | 'translate'
+  toolAction: 'grammar_mode', // 'grammar_mode' | 'paraphrase' | 'humanize' | 'translate' | 'detect'
   issuesCount: 0
 };
+
+function syncMobileViewport() {
+  const host = document.getElementById('mobile-shell');
+  if (!host) return;
+  const vv = window.visualViewport;
+  if (vv && window.innerWidth < 768) {
+    const keyboardHeight = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    host.style.height = `${Math.round(vv.height)}px`;
+    host.style.transform = `translateY(${Math.round(vv.offsetTop)}px)`;
+    host.style.paddingBottom = keyboardHeight > 0 ? '0px' : '16px';
+  } else {
+    host.style.height = '';
+    host.style.transform = '';
+    host.style.paddingBottom = '';
+  }
+}
 
 function renderMobileApp() {
   const host = document.getElementById('mobile-shell');
@@ -32,14 +57,15 @@ function renderMobileApp() {
       ta.value = mobileState.text;
     }
   }
+  syncMobileViewport();
 }
 
 function renderMobileHome() {
   return `
     ${renderMobileDrawer()}
-    <header class="h-12 px-4 flex items-center justify-between shrink-0">
+    <header class="h-14 px-4 flex items-center justify-between shrink-0 bg-[#f5faf7] z-20">
       <div class="flex items-center gap-2.5">
-        <button type="button" onclick="toggleMobileDrawer(true)" aria-label="Open menu" class="w-9 h-9 rounded-full bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-slate-700 active:scale-95 transition">
+        <button type="button" onclick="toggleMobileDrawer(true)" aria-label="Open menu" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-slate-700 active:scale-95 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
@@ -48,8 +74,8 @@ function renderMobileHome() {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-16 flex flex-col justify-between gap-2.5">
-      <div class="my-auto">
+    <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-3 flex flex-col justify-between gap-3">
+      <div class="shrink-0 my-auto py-1">
         <h2 class="font-poppins text-xl font-bold text-center text-slate-900 mb-4">Ready to write, buddy?</h2>
 
         <div class="grid grid-cols-3 gap-y-4 gap-x-2.5 max-w-sm mx-auto text-center">
@@ -160,10 +186,10 @@ function renderMobileDrawer() {
 }
 
 function renderMobileEditor() {
-  const titlePreview = mobileState.text.trim() ? mobileState.text.trim().slice(0, 26) : 'Write something';
+  const titlePreview = mobileState.text.trim() ? mobileState.text.trim().slice(0, 26) : 'New document';
 
   return `
-    <header class="h-14 px-4 flex items-center justify-between shrink-0 bg-[#f5faf7]">
+    <header class="h-14 px-4 flex items-center justify-between shrink-0 bg-[#f5faf7] z-20">
       <button type="button" onclick="closeMobileEditor()" aria-label="Back" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-800 shadow-2xs">
         &#8592;
       </button>
@@ -174,6 +200,7 @@ function renderMobileEditor() {
         </button>
         ${mobileState.menuOpen ? `
           <div class="absolute right-0 mt-1.5 w-40 bg-white rounded-2xl shadow-lg border border-slate-100 py-1.5 z-30 text-xs">
+            <button type="button" onclick="pasteIntoMobileEditor(); mobileState.menuOpen=false;" class="w-full text-left px-3.5 py-2 text-slate-700 hover:bg-slate-50">Paste text</button>
             <button type="button" onclick="mobileState.text=''; mobileState.output=''; mobileState.sheetOpen=false; mobileState.menuOpen=false; renderMobileApp()" class="w-full text-left px-3.5 py-2 text-red-600 hover:bg-red-50">Clear text</button>
             <button type="button" onclick="copyMobileOutput(); mobileState.menuOpen=false; renderMobileApp()" class="w-full text-left px-3.5 py-2 text-slate-700 hover:bg-slate-50">Copy result</button>
           </div>
@@ -181,36 +208,85 @@ function renderMobileEditor() {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 px-5 pt-3 pb-4 overflow-y-auto">
+    <div class="flex-1 min-h-0 px-5 pt-3 pb-3 overflow-y-auto">
       <textarea
         id="mobile-editor-textarea"
         oninput="handleMobileEditorInput(this.value)"
-        placeholder="Write something..."
-        class="w-full h-full min-h-[220px] resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-slate-900 placeholder-slate-400"
+        placeholder="Let's write..."
+        class="w-full h-full min-h-[140px] resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-slate-900 placeholder-slate-400"
       ></textarea>
     </div>
 
-    ${mobileState.sheetOpen ? renderMobileBottomSheet() : `
-      <div class="px-4 pb-16 pt-2 flex items-center justify-between gap-2 bg-[#f5faf7] shrink-0">
-        <button type="button" onclick="runMobileRewrite()" class="flex-1 py-3 px-4 rounded-full bg-[#197b3e] text-white text-sm font-semibold shadow-sm active:scale-[0.99] transition">
-          ${mobileState.loading ? 'Working...' : 'Apply AI'}
+    ${mobileState.sheetOpen ? renderMobileBottomSheet() : renderMobileKeyboardDock()}
+  `;
+}
+
+function renderMobileKeyboardDock() {
+  return `
+    <div class="shrink-0 bg-[#f5faf7] px-3 pt-1.5 pb-2.5 flex flex-col gap-2">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="runMobileRewrite()" aria-label="Apply AI" class="w-11 h-11 shrink-0 rounded-full bg-[#e3f1e8] text-[#197b3e] flex items-center justify-center shadow-2xs active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+          </svg>
+        </button>
+
+        <div id="mobile-quick-strip" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar bg-white rounded-3xl px-3 py-2 shadow-xs border border-slate-200/80">
+          ${MOBILE_QUICK_ACTIONS.map(item => `
+            <button type="button" onclick="triggerMobileQuickTool('${item.action}', '${item.mode}')" class="shrink-0 flex flex-col items-center justify-center px-2.5 py-1 rounded-xl text-[11px] font-medium text-slate-700 hover:bg-emerald-50 active:scale-95 transition">
+              <span>${item.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <button type="button" onclick="scrollMobileQuickStrip()" aria-label="More tools" class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-700 shadow-2xs active:scale-95 transition">
+          &#8250;
         </button>
       </div>
-    `}
+    </div>
   `;
+}
+
+function scrollMobileQuickStrip() {
+  const strip = document.getElementById('mobile-quick-strip');
+  if (strip) {
+    strip.scrollBy({ left: 140, behavior: 'smooth' });
+  }
+}
+
+function triggerMobileQuickTool(action, mode) {
+  mobileState.toolAction = action;
+  mobileState.mode = mode;
+  runMobileRewrite();
+}
+
+async function pasteIntoMobileEditor() {
+  try {
+    const clipText = await navigator.clipboard.readText();
+    if (!clipText) return showToast('Clipboard is empty');
+    mobileState.text = clipText;
+    const ta = document.getElementById('mobile-editor-textarea');
+    if (ta) {
+      ta.value = clipText;
+      ta.focus();
+    }
+    handleMobileEditorInput(clipText);
+  } catch (err) {
+    showToast('Tap and hold in the text area to paste');
+  }
 }
 
 function handleMobileEditorInput(val) {
   mobileState.text = val;
   const titleEl = document.getElementById('mobile-editor-title');
   if (titleEl) {
-    titleEl.textContent = val.trim() ? val.trim().slice(0, 26) : 'Write something';
+    titleEl.textContent = val.trim() ? val.trim().slice(0, 26) : 'New document';
   }
 }
 
 function renderMobileBottomSheet() {
   return `
-    <div class="px-3 pb-2 flex items-center gap-2 shrink-0">
+    <div class="px-3 pb-1.5 flex items-center gap-2 shrink-0">
       <div class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white rounded-full px-2 py-1.5 shadow-sm border border-slate-200/70">
         ${MOBILE_MODES.map(m => {
           const active = mobileState.mode === m;
@@ -228,31 +304,31 @@ function renderMobileBottomSheet() {
       </button>
     </div>
 
-    <div class="bg-white rounded-t-3xl shadow-lg border-t border-slate-100 px-5 pt-3 pb-16 flex flex-col justify-between min-h-[180px] shrink-0">
+    <div class="bg-white rounded-t-3xl shadow-lg border-t border-slate-100 px-5 pt-2.5 pb-3 flex flex-col justify-between min-h-[150px] shrink-0">
       <div>
-        <div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2.5"></div>
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-base font-bold text-slate-900">${escapeHtml(mobileState.mode)}</h3>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#e9f5ed] text-[#197b3e]">
+        <div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2"></div>
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-sm font-bold text-slate-900">${escapeHtml(mobileState.mode)}</h3>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e9f5ed] text-[#197b3e]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#197b3e]"></span>
             Public AI Ready
           </span>
         </div>
-        <p class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">
+        <p class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap max-h-24 overflow-y-auto">
           ${mobileState.loading ? '<span class="text-slate-400">Generating...</span>' : escapeHtml(mobileState.output || mobileState.text)}
         </p>
       </div>
 
-      <div class="flex items-center justify-between pt-3 mt-2">
+      <div class="flex items-center justify-between pt-2.5 mt-2">
         <div class="flex items-center gap-2.5">
-          <button type="button" onclick="copyMobileOutput()" aria-label="Copy" class="w-10 h-10 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
+          <button type="button" onclick="copyMobileOutput()" aria-label="Copy" class="w-9 h-9 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
             &#128203;
           </button>
-          <button type="button" onclick="runMobileRewrite()" aria-label="Regenerate" class="w-10 h-10 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
+          <button type="button" onclick="runMobileRewrite()" aria-label="Regenerate" class="w-9 h-9 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
             &#8635;
           </button>
         </div>
-        <button type="button" onclick="replaceMobileText()" class="px-6 py-2.5 rounded-full bg-[#197b3e] text-white text-sm font-semibold shadow-xs active:scale-95 transition">
+        <button type="button" onclick="replaceMobileText()" class="px-5 py-2 rounded-full bg-[#197b3e] text-white text-xs font-semibold shadow-xs active:scale-95 transition">
           Replace
         </button>
       </div>
@@ -274,7 +350,10 @@ function openMobileEditor(initialText = '', action = 'grammar_mode', autoRun = f
   mobileState.screen = 'editor';
   renderMobileApp();
   const ta = document.getElementById('mobile-editor-textarea');
-  if (ta) ta.value = initialText;
+  if (ta) {
+    ta.value = initialText;
+    ta.focus();
+  }
   if (autoRun && initialText.trim()) {
     runMobileRewrite();
   }
@@ -348,11 +427,22 @@ function copyMobileOutput() {
 
 let lastIsMobile = window.innerWidth < 768;
 
-window.addEventListener('DOMContentLoaded', renderMobileApp);
+window.addEventListener('DOMContentLoaded', () => {
+  renderMobileApp();
+  syncMobileViewport();
+});
+
 window.addEventListener('resize', () => {
   const isMobileNow = window.innerWidth < 768;
   if (isMobileNow !== lastIsMobile) {
     lastIsMobile = isMobileNow;
     renderMobileApp();
+  } else {
+    syncMobileViewport();
   }
 });
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncMobileViewport);
+  window.visualViewport.addEventListener('scroll', syncMobileViewport);
+}
