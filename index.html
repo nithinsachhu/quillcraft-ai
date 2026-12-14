@@ -290,36 +290,33 @@
       showToast(val ? 'API Key saved locally!' : 'API Key cleared');
     }
 
-    async function callGemini(prompt, jsonMode = false) {
-      if (!state.apiKey) {
-        openApiModal();
-        throw new Error('Please add your free Google Gemini API Key first.');
-      }
+   async function callGemini(prompt, jsonMode = false) {
+  if (!state.apiKey) {
+    openApiModal();
+    throw new Error('Please add your free Google Gemini API Key first.');
+  }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-      const body = {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          ...(jsonMode ? { responseMimeType: 'application/json' } : {})
-        }
-      };
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const body = {
+    contents: [{ parts: [{ text: prompt }] }],
+    ...(jsonMode ? { generationConfig: { responseMimeType: 'application/json' } } : {})
+  };
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
 
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `API Error (${res.status})`);
-      }
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.error?.message || `API Error (${res.status})`);
+  }
 
-      const data = await res.json();
-      const output = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return output.trim();
-    }
+  const data = await res.json();
+  const output = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  return output.trim();
+}
 
     // =========================================================================
     // WORD DIFF HIGHLIGHTER
