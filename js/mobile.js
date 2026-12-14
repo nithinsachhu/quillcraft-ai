@@ -48,7 +48,7 @@ function renderMobileHome() {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-5 flex flex-col justify-between gap-2.5">
+    <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-16 flex flex-col justify-between gap-2.5">
       <div class="my-auto">
         <h2 class="font-poppins text-xl font-bold text-center text-slate-900 mb-4">Ready to write, buddy?</h2>
 
