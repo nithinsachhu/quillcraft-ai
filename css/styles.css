@@ -1,0 +1,58 @@
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f8faf9;
+  color: #0f172a;
+}
+
+.hero-glow {
+  box-shadow: 0 8px 32px -4px rgba(22, 163, 74, 0.14), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+}
+
+.hero-glow:focus-within {
+  box-shadow: 0 12px 40px -4px rgba(22, 163, 74, 0.24), 0 0 0 2px rgba(22, 163, 74, 0.35);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.diff-added {
+  background-color: #dcfce7;
+  color: #15803d;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f0fdf4 25%, #dcfce7 50%, #f0fdf4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.error-underline {
+  text-decoration: underline wavy #ef4444;
+  text-underline-offset: 4px;
+  background-color: #fef2f2;
+  border-radius: 3px;
+  padding: 0 2px;
+}
