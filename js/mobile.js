@@ -191,7 +191,7 @@ function renderMobileEditor() {
     </div>
 
     ${mobileState.sheetOpen ? renderMobileBottomSheet() : `
-      <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 bg-[#f5faf7] shrink-0">
+      <div class="px-4 pb-16 pt-2 flex items-center justify-between gap-2 bg-[#f5faf7] shrink-0">
         <button type="button" onclick="runMobileRewrite()" class="flex-1 py-3 px-4 rounded-full bg-[#197b3e] text-white text-sm font-semibold shadow-sm active:scale-[0.99] transition">
           ${mobileState.loading ? 'Working...' : 'Apply AI'}
         </button>
