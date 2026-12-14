@@ -45,7 +45,7 @@ function syncMobileViewport() {
 }
 
 function renderMobileApp() {
-  /*
+
   const host = document.getElementById('mobile-shell');
   if (!host || window.innerWidth >= 768) return;
 
@@ -59,7 +59,7 @@ function renderMobileApp() {
     }
   }
   syncMobileViewport();
-  */
+  
 }
 
 function renderMobileHome() {
