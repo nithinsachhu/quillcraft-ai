@@ -7,42 +7,12 @@ const MOBILE_MODES = [
 ];
 
 const MOBILE_QUICK_ACTIONS = [
-  {
-    label: 'Rewrite',
-    action: 'paraphrase',
-    mode: 'Standard',
-    icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>'
-  },
-  {
-    label: 'Humanize',
-    action: 'humanize',
-    mode: 'Humanize',
-    icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>'
-  },
-  {
-    label: 'Detect AI',
-    action: 'detect',
-    mode: 'Standard',
-    icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" /></svg>'
-  },
-  {
-    label: 'Translate',
-    action: 'translate',
-    mode: 'Standard',
-    icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502" /></svg>'
-  },
-  {
-    label: 'Formal',
-    action: 'grammar_mode',
-    mode: 'Formal',
-    icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>'
-  },
-  {
-    label: 'Shorten',
-    action: 'grammar_mode',
-    mode: 'Shorten',
-    icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h12m-12 5.25h7.5" /></svg>'
-  }
+  { label: 'Rewrite', action: 'paraphrase', mode: 'Standard' },
+  { label: 'Humanize', action: 'humanize', mode: 'Humanize' },
+  { label: 'Detect AI', action: 'detect', mode: 'Standard' },
+  { label: 'Translate', action: 'translate', mode: 'Standard' },
+  { label: 'Formal', action: 'grammar_mode', mode: 'Formal' },
+  { label: 'Shorten', action: 'grammar_mode', mode: 'Shorten' }
 ];
 
 const mobileState = {
@@ -63,9 +33,10 @@ function syncMobileViewport() {
   if (!host) return;
   const vv = window.visualViewport;
   if (vv && window.innerWidth < 768) {
+    const keyboardHeight = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     host.style.height = `${Math.round(vv.height)}px`;
     host.style.transform = `translateY(${Math.round(vv.offsetTop)}px)`;
-    host.style.paddingBottom = '0px';
+    host.style.paddingBottom = keyboardHeight > 0 ? '0px' : '16px';
   } else {
     host.style.height = '';
     host.style.transform = '';
@@ -75,11 +46,7 @@ function syncMobileViewport() {
 
 function renderMobileApp() {
   const host = document.getElementById('mobile-shell');
-  if (!host) return;
-  if (window.innerWidth >= 768) {
-    host.innerHTML = '';
-    return;
-  }
+  if (!host || window.innerWidth >= 768) return;
 
   if (mobileState.screen === 'home') {
     host.innerHTML = renderMobileHome();
@@ -89,7 +56,6 @@ function renderMobileApp() {
     if (ta && ta.value !== mobileState.text) {
       ta.value = mobileState.text;
     }
-    toggleMobilePasteChip();
   }
   syncMobileViewport();
 }
@@ -99,7 +65,7 @@ function renderMobileHome() {
     ${renderMobileDrawer()}
     <header class="h-14 px-4 flex items-center justify-between shrink-0 bg-[#f5faf7] z-20">
       <div class="flex items-center gap-2.5">
-        <button type="button" onclick="toggleMobileDrawer(true)" aria-label="Open menu" class="w-11 h-11 rounded-full bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-slate-700 active:scale-95 transition">
+        <button type="button" onclick="toggleMobileDrawer(true)" aria-label="Open menu" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-slate-700 active:scale-95 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
@@ -108,14 +74,14 @@ function renderMobileHome() {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-2 flex flex-col justify-between gap-3">
+    <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-3 flex flex-col justify-between gap-3">
       <div class="shrink-0 my-auto py-1">
         <h2 class="font-poppins text-xl font-bold text-center text-slate-900 mb-4">Ready to write, buddy?</h2>
 
         <div class="grid grid-cols-3 gap-y-4 gap-x-2.5 max-w-sm mx-auto text-center">
           <button type="button" onclick="openMobileEditor('', 'grammar_mode')" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-16 h-16 rounded-2xl bg-[#197b3e] text-white flex items-center justify-center shadow-xs group-active:scale-95 transition">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="w-14 h-14 rounded-2xl bg-[#197b3e] text-white flex items-center justify-center shadow-xs group-active:scale-95 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
               </svg>
             </div>
@@ -123,14 +89,14 @@ function renderMobileHome() {
           </button>
 
           <button type="button" onclick="openMobileEditor('', 'grammar_mode', true)" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-16 h-16 rounded-2xl bg-[#e3f1e8] text-slate-900 flex items-center justify-center font-bold text-lg group-active:scale-95 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#e3f1e8] text-slate-900 flex items-center justify-center font-bold text-base group-active:scale-95 transition">
               A<span class="text-emerald-700 ml-0.5">&#10003;</span>
             </div>
             <span class="text-xs font-medium text-slate-800">Fix grammar</span>
           </button>
 
           <button type="button" onclick="openMobileEditor('', 'paraphrase', true)" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-16 h-16 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
               </svg>
@@ -139,7 +105,7 @@ function renderMobileHome() {
           </button>
 
           <button type="button" onclick="openMobileEditor('', 'translate', true)" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-16 h-16 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502" />
               </svg>
@@ -148,7 +114,7 @@ function renderMobileHome() {
           </button>
 
           <button type="button" onclick="openMobileEditor('', 'detect', true)" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-16 h-16 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />
               </svg>
@@ -157,7 +123,7 @@ function renderMobileHome() {
           </button>
 
           <button type="button" onclick="openMobileEditor('', 'humanize', true)" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-16 h-16 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#e3f1e8] text-slate-800 flex items-center justify-center group-active:scale-95 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
               </svg>
@@ -169,22 +135,22 @@ function renderMobileHome() {
 
       <div class="shrink-0">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
-          <button type="button" onclick="runMobileHomeQuick('grammar_mode')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800">
+          <button type="button" onclick="runMobileHomeQuick('grammar_mode')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800">
             <span class="text-emerald-700 font-bold">A&#10003;</span> Check grammar
           </button>
-          <button type="button" onclick="runMobileHomeQuick('paraphrase')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800">
+          <button type="button" onclick="runMobileHomeQuick('paraphrase')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800">
             Paraphrase
           </button>
-          <button type="button" onclick="runMobileHomeQuick('humanize')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800">
+          <button type="button" onclick="runMobileHomeQuick('humanize')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800">
             Humanize
           </button>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-3.5">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-3">
           <textarea id="mobile-home-input" rows="1" placeholder="Ask QuillCraft..." class="w-full resize-none border-0 focus:ring-0 focus:outline-none text-sm text-slate-800 placeholder-slate-400 bg-transparent"></textarea>
-          <div class="flex items-center justify-between pt-2">
-            <button type="button" onclick="openMobileEditor(document.getElementById('mobile-home-input').value, 'grammar_mode')" class="w-10 h-10 rounded-full bg-[#e3f1e8] text-slate-800 flex items-center justify-center text-lg font-semibold active:scale-95 transition">+</button>
-            <button type="button" onclick="submitMobileHomePrompt()" aria-label="Send" class="w-10 h-10 rounded-full bg-[#197b3e] text-white flex items-center justify-center active:scale-95 transition">
+          <div class="flex items-center justify-between pt-1.5">
+            <button type="button" onclick="openMobileEditor(document.getElementById('mobile-home-input').value, 'grammar_mode')" class="w-8 h-8 rounded-full bg-[#e3f1e8] text-slate-800 flex items-center justify-center text-base font-semibold active:scale-95 transition">+</button>
+            <button type="button" onclick="submitMobileHomePrompt()" aria-label="Send" class="w-8 h-8 rounded-full bg-[#197b3e] text-white flex items-center justify-center active:scale-95 transition">
               &#8593;
             </button>
           </div>
@@ -202,7 +168,7 @@ function renderMobileDrawer() {
       <div>
         <div class="flex items-center justify-between pb-4 border-b border-slate-100">
           <span class="font-poppins text-lg font-bold text-slate-900">Quill<span class="text-emerald-600">Craft</span></span>
-          <button type="button" onclick="toggleMobileDrawer(false)" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">&times;</button>
+          <button type="button" onclick="toggleMobileDrawer(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">&times;</button>
         </div>
         <div class="mt-4 space-y-1">
           ${TOOLS.filter(t => t.id !== 'home').map(t => `
@@ -224,12 +190,12 @@ function renderMobileEditor() {
 
   return `
     <header class="h-14 px-4 flex items-center justify-between shrink-0 bg-[#f5faf7] z-20">
-      <button type="button" onclick="closeMobileEditor()" aria-label="Back" class="w-11 h-11 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-800 shadow-2xs active:scale-95 transition">
+      <button type="button" onclick="closeMobileEditor()" aria-label="Back" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-800 shadow-2xs">
         &#8592;
       </button>
       <span id="mobile-editor-title" class="text-sm font-medium text-slate-700 truncate max-w-[200px]">${escapeHtml(titlePreview)}</span>
       <div class="relative">
-        <button type="button" onclick="mobileState.menuOpen = !mobileState.menuOpen; renderMobileApp()" aria-label="More options" class="w-11 h-11 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-800 shadow-2xs font-bold active:scale-95 transition">
+        <button type="button" onclick="mobileState.menuOpen = !mobileState.menuOpen; renderMobileApp()" aria-label="More options" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-800 shadow-2xs font-bold">
           &#8942;
         </button>
         ${mobileState.menuOpen ? `
@@ -242,69 +208,41 @@ function renderMobileEditor() {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 px-5 pt-2 pb-2 overflow-y-auto flex flex-col">
+    <div class="flex-1 min-h-0 px-5 pt-3 pb-3 overflow-y-auto">
       <textarea
         id="mobile-editor-textarea"
         oninput="handleMobileEditorInput(this.value)"
         placeholder="Let's write..."
-        class="w-full ${mobileState.sheetOpen ? 'min-h-[72px] max-h-[120px]' : 'flex-1 min-h-[140px]'} resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-slate-900 placeholder-slate-400"
+        class="w-full h-full min-h-[140px] resize-none bg-transparent border-0 focus:outline-none text-base leading-relaxed text-slate-900 placeholder-slate-400"
       ></textarea>
-
-      <div id="mobile-paste-row" class="${mobileState.text.trim() ? 'hidden' : 'flex'} items-center gap-2 pt-2">
-        <button type="button" onclick="pasteIntoMobileEditor()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 shadow-2xs text-xs font-medium text-slate-800 active:scale-95 transition">
-          <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-          <span>Paste</span>
-        </button>
-      </div>
     </div>
 
     ${mobileState.sheetOpen ? renderMobileBottomSheet() : renderMobileKeyboardDock()}
   `;
 }
 
-function toggleMobilePasteChip() {
-  const row = document.getElementById('mobile-paste-row');
-  if (!row) return;
-  if (mobileState.text.trim()) {
-    row.classList.add('hidden');
-    row.classList.remove('flex');
-  } else {
-    row.classList.remove('hidden');
-    row.classList.add('flex');
-  }
-}
-
-function renderMobileQuickIconBar() {
-  return `
-    <div class="px-3 pb-1.5 flex items-center gap-2 shrink-0">
-      <button type="button" onclick="runMobileRewrite()" aria-label="Apply AI" class="w-11 h-11 shrink-0 rounded-full bg-[#e3f1e8] text-[#197b3e] flex items-center justify-center shadow-2xs active:scale-95 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
-        </svg>
-      </button>
-
-      <div id="mobile-quick-strip" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar bg-white rounded-3xl px-3 py-1.5 shadow-xs border border-slate-200/80">
-        ${MOBILE_QUICK_ACTIONS.map(item => `
-          <button type="button" onclick="triggerMobileQuickTool('${item.action}', '${item.mode}')" class="shrink-0 flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-medium text-slate-700 hover:bg-emerald-50 active:scale-95 transition">
-            ${item.icon}
-            <span>${item.label}</span>
-          </button>
-        `).join('')}
-      </div>
-
-      <button type="button" onclick="scrollMobileQuickStrip()" aria-label="More tools" class="w-10 h-10 shrink-0 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-700 shadow-2xs active:scale-95 transition">
-        &#8250;
-      </button>
-    </div>
-  `;
-}
-
 function renderMobileKeyboardDock() {
   return `
-    <div class="shrink-0 bg-[#f5faf7] pt-1 pb-1 flex flex-col">
-      ${renderMobileQuickIconBar()}
+    <div class="shrink-0 bg-[#f5faf7] px-3 pt-1.5 pb-2.5 flex flex-col gap-2">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="runMobileRewrite()" aria-label="Apply AI" class="w-11 h-11 shrink-0 rounded-full bg-[#e3f1e8] text-[#197b3e] flex items-center justify-center shadow-2xs active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+          </svg>
+        </button>
+
+        <div id="mobile-quick-strip" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar bg-white rounded-3xl px-3 py-2 shadow-xs border border-slate-200/80">
+          ${MOBILE_QUICK_ACTIONS.map(item => `
+            <button type="button" onclick="triggerMobileQuickTool('${item.action}', '${item.mode}')" class="shrink-0 flex flex-col items-center justify-center px-2.5 py-1 rounded-xl text-[11px] font-medium text-slate-700 hover:bg-emerald-50 active:scale-95 transition">
+              <span>${item.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <button type="button" onclick="scrollMobileQuickStrip()" aria-label="More tools" class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-700 shadow-2xs active:scale-95 transition">
+          &#8250;
+        </button>
+      </div>
     </div>
   `;
 }
@@ -340,7 +278,6 @@ async function pasteIntoMobileEditor() {
 
 function handleMobileEditorInput(val) {
   mobileState.text = val;
-  toggleMobilePasteChip();
   const titleEl = document.getElementById('mobile-editor-title');
   if (titleEl) {
     titleEl.textContent = val.trim() ? val.trim().slice(0, 26) : 'New document';
@@ -349,8 +286,6 @@ function handleMobileEditorInput(val) {
 
 function renderMobileBottomSheet() {
   return `
-    ${renderMobileQuickIconBar()}
-
     <div class="px-3 pb-1.5 flex items-center gap-2 shrink-0">
       <div class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white rounded-full px-2 py-1.5 shadow-sm border border-slate-200/70">
         ${MOBILE_MODES.map(m => {
@@ -364,38 +299,36 @@ function renderMobileBottomSheet() {
           `;
         }).join('')}
       </div>
-      <button type="button" onclick="mobileState.sheetOpen = false; renderMobileApp()" aria-label="Close sheet" class="w-10 h-10 shrink-0 rounded-full bg-white border border-slate-200/80 shadow-sm flex items-center justify-center text-slate-700 text-base active:scale-95 transition">
+      <button type="button" onclick="mobileState.sheetOpen = false; renderMobileApp()" aria-label="Close sheet" class="w-10 h-10 shrink-0 rounded-full bg-white border border-slate-200/80 shadow-sm flex items-center justify-center text-slate-700 text-base">
         &times;
       </button>
     </div>
 
-    <div class="bg-white rounded-t-3xl shadow-lg border-t border-slate-100 px-5 pt-3 pb-3 flex flex-col justify-between min-h-[210px] shrink-0">
-      <div class="flex-1 flex flex-col">
-        <div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2.5"></div>
-        <div class="flex items-center justify-between mb-2">
+    <div class="bg-white rounded-t-3xl shadow-lg border-t border-slate-100 px-5 pt-2.5 pb-3 flex flex-col justify-between min-h-[150px] shrink-0">
+      <div>
+        <div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2"></div>
+        <div class="flex items-center justify-between mb-1.5">
           <h3 class="text-sm font-bold text-slate-900">${escapeHtml(mobileState.mode)}</h3>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e9f5ed] text-[#197b3e]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#197b3e]"></span>
             Public AI Ready
           </span>
         </div>
-        <div class="flex-1 min-h-[115px] max-h-44 overflow-y-auto rounded-2xl bg-[#f8fbf9] border border-slate-200/70 p-3">
-          <p class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">
-            ${mobileState.loading ? '<span class="text-slate-400">Generating...</span>' : escapeHtml(mobileState.output || mobileState.text)}
-          </p>
-        </div>
+        <p class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap max-h-24 overflow-y-auto">
+          ${mobileState.loading ? '<span class="text-slate-400">Generating...</span>' : escapeHtml(mobileState.output || mobileState.text)}
+        </p>
       </div>
 
-      <div class="flex items-center justify-between pt-3 mt-2">
+      <div class="flex items-center justify-between pt-2.5 mt-2">
         <div class="flex items-center gap-2.5">
-          <button type="button" onclick="copyMobileOutput()" aria-label="Copy" class="w-10 h-10 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
+          <button type="button" onclick="copyMobileOutput()" aria-label="Copy" class="w-9 h-9 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
             &#128203;
           </button>
-          <button type="button" onclick="runMobileRewrite()" aria-label="Regenerate" class="w-10 h-10 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
+          <button type="button" onclick="runMobileRewrite()" aria-label="Regenerate" class="w-9 h-9 rounded-full bg-[#e9f5ed] text-[#197b3e] flex items-center justify-center active:scale-95 transition">
             &#8635;
           </button>
         </div>
-        <button type="button" onclick="replaceMobileText()" class="px-6 py-2.5 rounded-full bg-[#197b3e] text-white text-xs font-semibold shadow-xs active:scale-95 transition">
+        <button type="button" onclick="replaceMobileText()" class="px-5 py-2 rounded-full bg-[#197b3e] text-white text-xs font-semibold shadow-xs active:scale-95 transition">
           Replace
         </button>
       </div>
